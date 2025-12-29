@@ -10,7 +10,7 @@ class RecipeProvider with ChangeNotifier {
 
   final Set<int> _favoriteIds = {};
   Set<int> get favoriteIds => _favoriteIds;
-
+  
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
@@ -51,6 +51,7 @@ class RecipeProvider with ChangeNotifier {
     } else {
       _favoriteIds.add(recipeId);
     }
+    notifyListeners();
   }
 
   bool isFavorite(int recipeId) {

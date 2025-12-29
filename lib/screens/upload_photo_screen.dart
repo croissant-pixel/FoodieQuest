@@ -95,7 +95,7 @@ class _UploadPhotoScreenState extends State<UploadPhotoScreen> {
                     ? const CircularProgressIndicator()
                     : ElevatedButton(
                         onPressed:
-                            _image != null ? null : () => _upload(context),
+                            _image != null ? () => _upload(context) : null,
                         child: const Text('Upload'),
                       );
               },

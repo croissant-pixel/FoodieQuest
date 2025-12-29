@@ -54,11 +54,13 @@ class _HomeScreenState extends State<HomeScreen>
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.push(
+        onPressed: () async {
+          await Navigator.push(
             context,
             MaterialPageRoute(builder: (context) => const UploadPhotoScreen()),
           );
+          if (!mounted) return;
+          context.read<PhotoProvider>().fetchPhotos();
         },
         child: const Icon(Icons.add_a_photo),
       ),
@@ -102,7 +104,7 @@ class _HomeScreenState extends State<HomeScreen>
                 return const Center(child: Text('No recipes found.'));
               }
               return ListView.builder(
-                itemCount: provider.recipes.length + 1,
+                itemCount: provider.recipes.length + (provider.isLoading ? 1 : 0),
                 itemBuilder: (context, index) {
                   final recipe = provider.recipes[index];
                   return ListTile(
@@ -161,7 +163,11 @@ class _HomeScreenState extends State<HomeScreen>
               title: Text(recipe.title),
               subtitle: Text('Rating: ${recipe.rating}'),
               trailing: IconButton(
-                icon: const Icon(Icons.delete),
+                icon: Icon(provider.isFavorite(recipe.id)
+                ? Icons.favorite
+                : Icons.favorite_border,
+                color: provider.isFavorite(recipe.id) ? Colors.red : null,
+                ),
                 onPressed: () {
                   provider.toggleFavorite(recipe.id);
                 },
@@ -182,6 +188,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   Widget _buildPhotoTab() {
+    debugPrint('BUILD PHOTO TAB');
     return Consumer<PhotoProvider>(
       builder: (context, provider, child) {
         if (provider.isLoading) {
@@ -199,6 +206,7 @@ class _HomeScreenState extends State<HomeScreen>
           itemCount: provider.photos.length,
           itemBuilder: (context, index) {
             final photo = provider.photos[index];
+            debugPrint('PHOTO URL => ${photo.imageUrl}');
             return GridTile(
               footer: GridTileBar(
                 backgroundColor: Colors.black54,
